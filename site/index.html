@@ -1,0 +1,2218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070908" />
+  <meta
+    name="description"
+    content="The Cursed File — a single-player Indian horror experience. Reopen the Rao Kothi case as Inspector Arjun."
+  />
+  <title>The Cursed File — Rao Kothi Case 09</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+
+  <script>document.documentElement.classList.add("js");</script>
+
+  <style>
+    :root {
+      --night: #070908;
+      --ink: #e6dfcf;
+      --muted: #a09d91;
+      --red: #9d332b;
+      --red-bright: #c44b3d;
+      --paper: #c8bca1;
+      --paper-ink: #25231d;
+      --line: rgba(230, 223, 207, 0.17);
+      --glass: rgba(8, 11, 9, 0.76);
+      --mx: 50vw;
+      --my: 50vh;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--night);
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--night);
+      font-family: "IBM Plex Mono", monospace;
+      overflow-x: hidden;
+    }
+
+    body.dawn { --red: #b77a48; }
+    body.reopened { --red: #c23830; }
+
+    ::selection {
+      color: #fff;
+      background: var(--red);
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+
+    button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
+      outline: 2px solid var(--red-bright);
+      outline-offset: 5px;
+    }
+
+    .skip {
+      position: fixed;
+      top: -80px;
+      left: 20px;
+      z-index: 200;
+      padding: 12px 18px;
+      color: #111;
+      background: var(--ink);
+    }
+
+    .skip:focus { top: 20px; }
+
+    #scene {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .atmosphere {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        linear-gradient(90deg, rgba(4, 6, 5, 0.91), rgba(4, 6, 5, 0.2) 65%, rgba(4, 6, 5, 0.54)),
+        linear-gradient(0deg, rgba(4, 6, 5, 0.88), transparent 40%, rgba(4, 6, 5, 0.36));
+      transition: background 2s ease;
+    }
+
+    body.dawn .atmosphere {
+      background:
+        linear-gradient(90deg, rgba(22, 18, 12, 0.82), rgba(54, 40, 23, 0.12)),
+        linear-gradient(0deg, rgba(14, 12, 8, 0.75), transparent 55%);
+    }
+
+    .grain {
+      position: fixed;
+      inset: -40%;
+      z-index: 3;
+      pointer-events: none;
+      opacity: 0.055;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.8'/%3E%3C/svg%3E");
+      animation: grain 0.35s steps(2) infinite;
+    }
+
+    .flashlight {
+      position: fixed;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      background: radial-gradient(
+        circle 210px at var(--mx) var(--my),
+        transparent,
+        rgba(0, 0, 0, 0.04) 45%,
+        rgba(0, 0, 0, 0.24)
+      );
+    }
+
+    @keyframes grain {
+      0% { transform: translate(1%, -1%); }
+      25% { transform: translate(-2%, 2%); }
+      50% { transform: translate(2%, 1%); }
+      75% { transform: translate(-1%, -2%); }
+      100% { transform: translate(1%, 2%); }
+    }
+
+    .loader {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: grid;
+      place-items: center;
+      background: #060807;
+      transition: opacity 0.7s ease, visibility 0.7s;
+    }
+
+    .loader.done { opacity: 0; visibility: hidden; }
+
+    .loader-inner { width: min(360px, 75vw); }
+
+    .loader-line {
+      height: 1px;
+      margin-top: 22px;
+      overflow: hidden;
+      background: #292c27;
+    }
+
+    .loader-line::after {
+      content: "";
+      display: block;
+      width: 45%;
+      height: 100%;
+      background: var(--red-bright);
+      animation: loading 1.2s ease-in-out infinite;
+    }
+
+    @keyframes loading {
+      from { transform: translateX(-110%); }
+      to { transform: translateX(330%); }
+    }
+
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 72px;
+      padding: 0 4vw;
+      border-bottom: 1px solid var(--line);
+      background: rgba(5, 7, 6, 0.62);
+      backdrop-filter: blur(14px);
+    }
+
+    .wordmark {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.75rem;
+      letter-spacing: 0.16em;
+    }
+
+    .folder-mark {
+      width: 25px;
+      height: 18px;
+      border: 1px solid var(--ink);
+      border-top: 4px solid var(--red);
+      transform: skewY(-4deg);
+    }
+
+    .topbar nav { display: flex; gap: 28px; }
+
+    .topbar nav a {
+      color: var(--muted);
+      font-size: 0.68rem;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      transition: color 0.25s;
+    }
+
+    .topbar nav a:hover { color: var(--ink); }
+
+    .sound-toggle {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 12px;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      background: transparent;
+      cursor: pointer;
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .sound-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #666;
+    }
+
+    .sound-toggle[aria-pressed="true"] .sound-dot {
+      background: var(--red-bright);
+      box-shadow: 0 0 12px var(--red-bright);
+    }
+
+    main { position: relative; z-index: 2; }
+
+    section {
+      position: relative;
+      display: grid;
+      align-items: center;
+      min-height: 100vh;
+      padding: 130px max(24px, 6vw) 100px;
+    }
+
+    .wrap {
+      width: min(1180px, 100%);
+      margin: 0 auto;
+    }
+
+    .eyebrow {
+      margin: 0 0 22px;
+      color: var(--red-bright);
+      font-size: 0.69rem;
+      line-height: 1.7;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+
+    h1, h2, h3 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-weight: 600;
+    }
+
+    h1 {
+      margin-bottom: 34px;
+      font-size: clamp(4.3rem, 11.5vw, 10.5rem);
+      line-height: 0.72;
+      letter-spacing: -0.055em;
+      text-transform: uppercase;
+    }
+
+    h1 span { display: block; }
+
+    h1 .outline {
+      margin-left: 0.35em;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(230, 223, 207, 0.85);
+    }
+
+    h2 {
+      max-width: 800px;
+      margin-bottom: 25px;
+      font-size: clamp(3rem, 6.4vw, 6rem);
+      line-height: 0.93;
+      letter-spacing: -0.035em;
+    }
+
+    h3 { font-size: 2rem; line-height: 1.05; }
+
+    .lede {
+      max-width: 620px;
+      color: #c3bdaf;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(1.25rem, 2.1vw, 1.65rem);
+      line-height: 1.45;
+    }
+
+    .copy {
+      max-width: 640px;
+      color: var(--muted);
+      font-size: 0.84rem;
+      line-height: 1.95;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 36px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 30px;
+      min-width: 205px;
+      padding: 16px 19px;
+      border: 1px solid var(--ink);
+      color: #11130f;
+      background: var(--ink);
+      cursor: pointer;
+      font-size: 0.69rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: transform 0.25s, background 0.25s, color 0.25s;
+    }
+
+    .btn:hover { transform: translateY(-3px); background: #fff9e9; }
+
+    .btn.secondary {
+      color: var(--ink);
+      background: rgba(5, 7, 6, 0.36);
+      border-color: var(--line);
+    }
+
+    .btn.secondary:hover { border-color: var(--ink); background: rgba(20, 23, 19, 0.8); }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .glass {
+      border: 1px solid var(--line);
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+    }
+
+    .hero { padding-top: 150px; }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 260px;
+      align-items: end;
+      gap: 60px;
+    }
+
+    .hero-file {
+      align-self: end;
+      padding: 24px;
+      transform: rotate(1.5deg);
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.62rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .meta-row strong { color: var(--ink); font-weight: 400; text-align: right; }
+
+    .scroll-cue {
+      position: absolute;
+      right: 4vw;
+      bottom: 30px;
+      color: var(--muted);
+      font-size: 0.6rem;
+      letter-spacing: 0.17em;
+      writing-mode: vertical-rl;
+    }
+
+    .scroll-cue::after {
+      content: "";
+      display: inline-block;
+      width: 1px;
+      height: 65px;
+      margin-top: 14px;
+      background: linear-gradient(var(--red), transparent);
+    }
+
+    .two-column {
+      display: grid;
+      grid-template-columns: 1fr 0.85fr;
+      align-items: center;
+      gap: clamp(45px, 8vw, 110px);
+    }
+
+    .paper {
+      position: relative;
+      padding: clamp(28px, 5vw, 52px);
+      color: var(--paper-ink);
+      background:
+        repeating-linear-gradient(0deg, transparent 0 31px, rgba(44, 40, 31, 0.06) 32px),
+        var(--paper);
+      box-shadow: 18px 24px 60px rgba(0, 0, 0, 0.48);
+      transform: rotate(-1.4deg);
+    }
+
+    .paper::before {
+      content: "";
+      position: absolute;
+      top: -15px;
+      left: 22px;
+      width: 45%;
+      height: 20px;
+      background: #a99e84;
+    }
+
+    .paper-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      padding-bottom: 18px;
+      border-bottom: 2px solid #37332a;
+      font-size: 0.67rem;
+      letter-spacing: 0.1em;
+    }
+
+    .paper dl { margin: 25px 0; }
+
+    .paper dl div {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 15px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(37, 35, 29, 0.25);
+      font-size: 0.73rem;
+      line-height: 1.5;
+    }
+
+    .paper dt { opacity: 0.62; }
+    .paper dd { margin: 0; font-weight: 500; }
+
+    .stamp {
+      display: inline-block;
+      padding: 8px 13px;
+      color: #812c25;
+      border: 3px double #812c25;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      transform: rotate(-7deg);
+    }
+
+    .evidence-layout {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 25px;
+      margin-top: 55px;
+    }
+
+    .evidence-list { display: grid; gap: 8px; }
+
+    .evidence-button {
+      display: grid;
+      grid-template-columns: 42px 1fr auto;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 20px;
+      color: var(--muted);
+      text-align: left;
+      border: 1px solid var(--line);
+      background: rgba(7, 9, 8, 0.72);
+      cursor: pointer;
+      transition: border-color 0.25s, color 0.25s, transform 0.25s;
+    }
+
+    .evidence-button:hover {
+      color: var(--ink);
+      border-color: rgba(230, 223, 207, 0.42);
+      transform: translateX(5px);
+    }
+
+    .evidence-button[aria-pressed="true"] {
+      color: var(--ink);
+      border-color: var(--red);
+      background: rgba(50, 20, 17, 0.45);
+    }
+
+    .evidence-number { color: var(--red-bright); font-size: 0.66rem; }
+    .evidence-arrow { opacity: 0.5; }
+
+    .evidence-panel {
+      position: relative;
+      min-height: 390px;
+      padding: clamp(28px, 5vw, 55px);
+      overflow: hidden;
+    }
+
+    .evidence-panel::after {
+      content: attr(data-number);
+      position: absolute;
+      right: -12px;
+      bottom: -70px;
+      color: rgba(230, 223, 207, 0.035);
+      font-family: "Cormorant Garamond", serif;
+      font-size: 18rem;
+      line-height: 1;
+    }
+
+    .evidence-panel.changed { animation: fileIn 0.45s ease; }
+
+    @keyframes fileIn {
+      from { opacity: 0.2; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .evidence-tag {
+      color: var(--red-bright);
+      font-size: 0.64rem;
+      letter-spacing: 0.17em;
+    }
+
+    .ghost-section { overflow: hidden; }
+
+    .ghost-room {
+      position: relative;
+      height: 470px;
+      margin-top: 45px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background:
+        linear-gradient(90deg, transparent 49.8%, rgba(220, 215, 195, 0.07) 50%, transparent 50.2%),
+        linear-gradient(0deg, rgba(0, 0, 0, 0.8), transparent 60%),
+        radial-gradient(circle at 72% 30%, #1b1e19, #080a08 60%);
+      cursor: crosshair;
+    }
+
+    .ghost-room::before,
+    .ghost-room::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      width: 17%;
+      height: 72%;
+      border: 1px solid rgba(230, 223, 207, 0.1);
+      background: #030403;
+    }
+
+    .ghost-room::before { left: 8%; }
+    .ghost-room::after { right: 8%; }
+
+    .apparition {
+      position: absolute;
+      left: 64%;
+      top: 23%;
+      z-index: 2;
+      width: 90px;
+      height: 260px;
+      opacity: 0.3;
+      filter: blur(0.5px);
+      transition: opacity 0.4s, filter 0.4s;
+    }
+
+    .ghost-room:hover .apparition,
+    .ghost-room:focus .apparition {
+      opacity: 0.55;
+      filter: blur(0);
+    }
+
+    .ghost-head {
+      width: 46px;
+      height: 58px;
+      margin: 0 auto;
+      border-radius: 48% 48% 42% 42%;
+      background: #b9b9a7;
+      box-shadow: inset 0 13px 0 #171916;
+    }
+
+    .ghost-body {
+      width: 90px;
+      height: 205px;
+      background: linear-gradient(#a7aa99, rgba(115, 120, 105, 0.03));
+      clip-path: polygon(28% 0, 72% 0, 100% 100%, 0 100%);
+    }
+
+    .room-status {
+      position: absolute;
+      left: 20px;
+      bottom: 18px;
+      z-index: 3;
+      color: var(--muted);
+      font-size: 0.62rem;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+    }
+
+    .choice-box {
+      position: relative;
+      max-width: 850px;
+      margin: 45px auto 0;
+      padding: clamp(28px, 5vw, 55px);
+      text-align: center;
+    }
+
+    .bells {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      height: 70px;
+      margin-bottom: 25px;
+    }
+
+    .bells i {
+      position: relative;
+      display: block;
+      width: 33px;
+      height: 33px;
+      margin-top: 25px;
+      border-radius: 50% 50% 42% 42%;
+      background: radial-gradient(circle at 35% 25%, #c1a66a, #66532e 70%);
+      box-shadow: 0 0 25px rgba(177, 143, 72, 0.14);
+    }
+
+    .bells i::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 100%;
+      width: 1px;
+      height: 27px;
+      background: #8f7b4d;
+    }
+
+    .choice-buttons { justify-content: center; }
+
+    .ending-result {
+      margin-top: 32px;
+      padding-top: 25px;
+      border-top: 1px solid var(--line);
+    }
+
+    .ending-result[hidden] { display: none; }
+
+    .text-button {
+      margin-top: 20px;
+      padding: 8px;
+      color: var(--muted);
+      border: 0;
+      border-bottom: 1px solid var(--muted);
+      background: none;
+      cursor: pointer;
+      font-size: 0.66rem;
+      text-transform: uppercase;
+    }
+
+    .equipment-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 50px;
+    }
+
+    .equipment-card {
+      min-height: 220px;
+      padding: 26px;
+      transition: transform 0.3s, border-color 0.3s;
+    }
+
+    .equipment-card:hover {
+      transform: translateY(-8px);
+      border-color: rgba(230, 223, 207, 0.45);
+    }
+
+    .equipment-card span { color: var(--red-bright); font-size: 0.66rem; }
+    .equipment-card h3 { margin-top: 55px; margin-bottom: 13px; }
+    .equipment-card p { color: var(--muted); font-size: 0.7rem; line-height: 1.7; }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 18px;
+      margin-top: 50px;
+    }
+
+    .shot { margin: 0; }
+
+    .shot:first-child { grid-row: span 2; }
+
+    .shot-art {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: 245px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background:
+        linear-gradient(150deg, transparent 45%, rgba(137, 143, 119, 0.09)),
+        radial-gradient(circle at 65% 35%, #20251e, #080a08 65%);
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease-out;
+    }
+
+    .shot:first-child .shot-art { min-height: 510px; }
+
+    .shot-art::before {
+      content: "";
+      position: absolute;
+      inset: 14px;
+      border: 1px solid rgba(230, 223, 207, 0.08);
+    }
+
+    .shot-art span {
+      color: rgba(230, 223, 207, 0.36);
+      font-size: 0.62rem;
+      letter-spacing: 0.18em;
+    }
+
+    .shot figcaption {
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      padding: 15px 2px;
+      color: var(--muted);
+      font-size: 0.64rem;
+      line-height: 1.6;
+    }
+
+    .final { text-align: center; }
+    .final h2, .final .lede { margin-left: auto; margin-right: auto; }
+    .final .actions { justify-content: center; }
+
+    footer {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      gap: 25px;
+      padding: 30px 5vw;
+      color: var(--muted);
+      border-top: 1px solid var(--line);
+      background: rgba(5, 7, 6, 0.86);
+      font-size: 0.61rem;
+      line-height: 1.7;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .js .reveal {
+      opacity: 0;
+      transform: translateY(35px);
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+
+    .js .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 900px) {
+      .topbar nav { display: none; }
+      .hero-grid, .two-column, .evidence-layout { grid-template-columns: 1fr; }
+      .hero-file { display: none; }
+      .equipment-grid { grid-template-columns: repeat(2, 1fr); }
+      .paper { max-width: 620px; }
+    }
+
+    @media (max-width: 600px) {
+      section { padding: 110px 22px 75px; }
+      h1 { font-size: clamp(3.9rem, 21vw, 6.4rem); }
+      h1 .outline { margin-left: 0; }
+      .topbar { padding: 0 18px; }
+      .wordmark { font-size: 0.64rem; }
+      .sound-toggle { padding: 8px; }
+      .equipment-grid, .gallery { grid-template-columns: 1fr; }
+      .shot:first-child { grid-row: auto; }
+      .shot:first-child .shot-art { min-height: 300px; }
+      .ghost-room { height: 390px; }
+      .paper dl div { grid-template-columns: 90px 1fr; }
+      .scroll-cue, .flashlight { display: none; }
+      footer { flex-direction: column; }
+      .btn { width: 100%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .js .reveal { opacity: 1; transform: none; }
+      .grain { display: none; }
+    }
+  </style>
+
+  <style>
+    /* Real-game hero image */
+    .hero {
+      overflow: hidden;
+    }
+
+    .hero .wrap {
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-visual {
+      position: absolute;
+      inset: 72px 0 0 34%;
+      z-index: 0;
+      margin: 0;
+      overflow: hidden;
+      pointer-events: none;
+      opacity: 0.52;
+      -webkit-mask-image: linear-gradient(
+        to right,
+        transparent,
+        #000 38%,
+        #000
+      );
+      mask-image: linear-gradient(
+        to right,
+        transparent,
+        #000 38%,
+        #000
+      );
+    }
+
+    .hero-visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      filter: saturate(0.72) contrast(1.12) brightness(0.68);
+      transform: scale(1.08);
+      will-change: transform;
+    }
+
+    .hero-visual::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(0deg, var(--night), transparent 40%),
+        linear-gradient(90deg, rgba(7, 9, 8, 0.3), transparent);
+    }
+
+    /* Screenshot gallery */
+    .gallery {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .gallery .shot:first-child {
+      grid-row: auto;
+    }
+
+    .gallery .shot-wide {
+      grid-column: 1 / -1;
+    }
+
+    button.shot-art {
+      display: block;
+      width: 100%;
+      padding: 0;
+      color: var(--ink);
+      cursor: zoom-in;
+    }
+
+    .gallery .shot-art,
+    .gallery .shot:first-child .shot-art {
+      min-height: 0;
+      aspect-ratio: 16 / 9;
+    }
+
+    .gallery .shot-wide .shot-art {
+      aspect-ratio: 16 / 7;
+    }
+
+    .shot-art img {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: saturate(0.78) contrast(1.06) brightness(0.86);
+      transition:
+        filter 0.45s ease,
+        transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+
+    .shot-art::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(
+        0deg,
+        rgba(3, 5, 4, 0.8),
+        transparent 45%
+      );
+    }
+
+    .shot-art::before {
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .shot-art span {
+      position: absolute;
+      right: 28px;
+      bottom: 24px;
+      z-index: 3;
+      color: rgba(230, 223, 207, 0.75);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.3s, transform 0.3s;
+    }
+
+    .shot-art:hover img,
+    .shot-art:focus-visible img {
+      filter: saturate(0.95) contrast(1.03) brightness(1);
+      transform: scale(1.025);
+    }
+
+    .shot-art:hover span,
+    .shot-art:focus-visible span {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .build-meta {
+      margin: 28px 0 8px;
+      color: var(--ink);
+      font-size: 0.67rem;
+      letter-spacing: 0.12em;
+    }
+
+    .download-note {
+      color: var(--muted);
+      font-size: 0.65rem;
+      line-height: 1.8;
+    }
+
+    /* Accessible screenshot lightbox */
+    .lightbox {
+      width: min(1220px, 94vw);
+      max-width: none;
+      max-height: 92vh;
+      padding: 0;
+      color: var(--ink);
+      border: 1px solid rgba(230, 223, 207, 0.28);
+      background: #080a08;
+      box-shadow: 0 30px 100px #000;
+    }
+
+    .lightbox[open] {
+      animation: develop-image 0.3s ease both;
+    }
+
+    .lightbox::backdrop {
+      background: rgba(0, 0, 0, 0.92);
+    }
+
+    .lightbox-bar,
+    .lightbox-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 15px 18px;
+      font-size: 0.64rem;
+      letter-spacing: 0.1em;
+    }
+
+    .lightbox-bar {
+      border-bottom: 1px solid var(--line);
+    }
+
+    .lightbox-bottom {
+      border-top: 1px solid var(--line);
+    }
+
+    .lightbox button {
+      padding: 8px;
+      color: var(--ink);
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      font-size: 0.66rem;
+      text-transform: uppercase;
+    }
+
+    .lightbox button:hover {
+      color: var(--red-bright);
+    }
+
+    .lightbox img {
+      display: block;
+      width: 100%;
+      max-height: 72vh;
+      object-fit: contain;
+      background: #030403;
+    }
+
+    .lightbox-bottom p {
+      margin: 0;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    @keyframes develop-image {
+      from {
+        opacity: 0;
+        transform: scale(0.975);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @media (max-width: 700px) {
+      .hero-visual {
+        inset: 72px 0 0;
+        opacity: 0.2;
+        -webkit-mask-image: linear-gradient(
+          0deg,
+          transparent,
+          #000 45%,
+          transparent
+        );
+        mask-image: linear-gradient(
+          0deg,
+          transparent,
+          #000 45%,
+          transparent
+        );
+      }
+
+      .gallery {
+        grid-template-columns: 1fr;
+      }
+
+      .gallery .shot-wide {
+        grid-column: auto;
+      }
+
+      .gallery .shot-wide .shot-art {
+        aspect-ratio: 16 / 10;
+      }
+
+      .shot-art span {
+        opacity: 1;
+        transform: none;
+      }
+
+      .lightbox-bottom {
+        flex-wrap: wrap;
+      }
+
+      .lightbox-bottom p {
+        order: -1;
+        width: 100%;
+      }
+    }
+  </style>
+
+  <noscript>
+    <style>
+      .loader { display: none; }
+      .reveal { opacity: 1 !important; transform: none !important; }
+    </style>
+  </noscript>
+</head>
+
+<body>
+  <a class="skip" href="#briefing">Skip to case briefing</a>
+
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="loader-inner">
+      <p class="eyebrow">Rao Kothi / Case 09</p>
+      <p>RETRIEVING CLOSED FILE…</p>
+      <div class="loader-line"></div>
+    </div>
+  </div>
+
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="atmosphere" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="flashlight" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="wordmark" href="#top" aria-label="The Cursed File, back to top">
+      <span class="folder-mark" aria-hidden="true"></span>
+      THE CURSED FILE / 09
+    </a>
+
+    <nav aria-label="Main navigation">
+      <a href="#briefing">Briefing</a>
+      <a href="#evidence">Evidence</a>
+      <a href="#gallery">Field images</a>
+    </nav>
+
+    <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="false">
+      <span class="sound-dot" aria-hidden="true"></span>
+      <span id="soundLabel">Sound off</span>
+    </button>
+  </header>
+
+  <main>
+    <section class="hero" id="top" data-view="arrival">
+      <div class="hero-visual" aria-hidden="true">
+        <img
+          id="heroScreenshot"
+          src="assets/screenshots/rao-kothi-exterior.jpg"
+          alt=""
+          width="1440"
+          height="811"
+          fetchpriority="high"
+        />
+      </div>
+      <div class="wrap hero-grid">
+        <div class="reveal">
+          <p class="eyebrow">Case 09 · Rao Kothi · 23:47</p>
+          <h1>
+            <span>The Cursed</span>
+            <span class="outline">File</span>
+          </h1>
+          <p class="lede">
+            Some files refuse to stay closed. Enter Rao Kothi as Inspector Arjun,
+            reopen a buried case, and listen carefully to what moves in the dark.
+          </p>
+          <div class="actions">
+            <a class="btn" href="#briefing">Reopen the case <span>↓</span></a>
+            <a class="btn secondary" href="#evidence">Examine evidence</a>
+          </div>
+        </div>
+
+        <aside class="hero-file glass reveal" aria-label="Game details">
+          <p class="eyebrow">Incident summary</p>
+          <div class="meta-row"><span>Format</span><strong>Single player</strong></div>
+          <div class="meta-row"><span>Engine</span><strong>Unity</strong></div>
+          <div class="meta-row"><span>Language</span><strong>English</strong></div>
+          <div class="meta-row"><span>Duration</span><strong>15–20 min</strong></div>
+          <div class="meta-row"><span>Status</span><strong>Reopened</strong></div>
+        </aside>
+      </div>
+      <span class="scroll-cue">SCROLL TO INVESTIGATE</span>
+    </section>
+
+    <section id="briefing" data-view="briefing">
+      <div class="wrap two-column">
+        <div class="reveal">
+          <p class="eyebrow">01 / The complaint</p>
+          <h2>Three sounds.<br />One empty house.</h2>
+          <p class="lede">Ghungroo. Humming. A creaking swing.</p>
+          <p class="copy">
+            Neighbours keep reporting noises from Rao Kothi at night. You are
+            Inspector Arjun, sent alone to investigate and reopen the closed case.
+            Inside, the family’s ancestral well holds the answer—and the reason
+            almost everyone in the house is dead.
+          </p>
+        </div>
+
+        <article class="paper reveal" aria-label="Anjali case file">
+          <div class="paper-head">
+            <strong>RAO KOTHI INCIDENT</strong>
+            <span>FILE 09-A</span>
+          </div>
+          <dl>
+            <div><dt>Subject</dt><dd>Anjali, age 10</dd></div>
+            <div><dt>Location</dt><dd>Family ancestral well</dd></div>
+            <div><dt>Incident</dt><dd>Accidental fall during a family ritual</dd></div>
+            <div><dt>Officer</dt><dd>Inspector Arjun</dd></div>
+            <div><dt>Directive</dt><dd>Recover Anjali. Complete the final rite.</dd></div>
+          </dl>
+          <span class="stamp">CLOSED — REOPENED</span>
+        </article>
+      </div>
+    </section>
+
+    <section id="evidence" data-view="evidence">
+      <div class="wrap">
+        <div class="reveal">
+          <p class="eyebrow">02 / Investigation</p>
+          <h2>The house keeps<br />its own record.</h2>
+          <p class="copy">
+            Search each room, record clues in your notebook, and reconstruct the
+            sequence needed to open the well.
+          </p>
+        </div>
+
+        <div class="evidence-layout reveal">
+          <div class="evidence-list" aria-label="Selectable evidence">
+            <button class="evidence-button" data-evidence="key" aria-pressed="true">
+              <span class="evidence-number">01</span><span>Prayer room</span><span class="evidence-arrow">↗</span>
+            </button>
+            <button class="evidence-button" data-evidence="notebook" aria-pressed="false">
+              <span class="evidence-number">02</span><span>School notebook</span><span class="evidence-arrow">↗</span>
+            </button>
+            <button class="evidence-button" data-evidence="winch" aria-pressed="false">
+              <span class="evidence-number">03</span><span>Kitchen storeroom</span><span class="evidence-arrow">↗</span>
+            </button>
+            <button class="evidence-button" data-evidence="well" aria-pressed="false">
+              <span class="evidence-number">04</span><span>The ancestral well</span><span class="evidence-arrow">↗</span>
+            </button>
+            <button class="evidence-button" data-evidence="ghungroo" aria-pressed="false">
+              <span class="evidence-number">05</span><span>Beneath Anjali’s bed</span><span class="evidence-arrow">↗</span>
+            </button>
+          </div>
+
+          <article class="evidence-panel glass" id="evidencePanel" data-number="01" aria-live="polite">
+            <span class="evidence-tag" id="evidenceTag">OBJECT 01 / WELL COVER KEY</span>
+            <h3 id="evidenceTitle">The prayer room</h3>
+            <p class="copy" id="evidenceText">
+              The key to the well cover is hidden inside the prayer room. Search
+              carefully; the house does not always remain still while you do.
+            </p>
+            <p class="eyebrow" id="evidenceNote">Required to reopen the well</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="ghost-section" id="upstairs" data-view="upstairs">
+      <div class="wrap">
+        <div class="reveal">
+          <p class="eyebrow">03 / Upper floor</p>
+          <h2>She only moves when<br />you aren’t looking.</h2>
+          <p class="copy">
+            Keep your pointer inside the observation frame. Move it outside,
+            look away, and see whether Anjali is still where you left her.
+          </p>
+        </div>
+
+        <div
+          class="ghost-room reveal"
+          id="ghostRoom"
+          tabindex="0"
+          aria-describedby="ghostInstructions"
+        >
+          <div class="apparition" id="apparition" aria-hidden="true">
+            <div class="ghost-head"></div>
+            <div class="ghost-body"></div>
+          </div>
+          <span class="room-status" id="ghostStatus" aria-live="polite">
+            Observation ready
+          </span>
+        </div>
+        <p class="copy" id="ghostInstructions">
+          Interactive observation: hover or focus the frame to hold your gaze.
+        </p>
+      </div>
+    </section>
+
+    <section id="choice" data-view="pyre">
+      <div class="wrap">
+        <div class="reveal" style="text-align:center">
+          <p class="eyebrow">04 / Interactive epilogue · Ending spoilers</p>
+          <h2 style="margin-inline:auto">Not every clue<br />is required.</h2>
+        </div>
+
+        <div class="choice-box glass reveal">
+          <div class="bells" aria-hidden="true"><i></i><i></i><i></i></div>
+          <h3>A lost ghungroo lies beneath Anjali’s bed.</h3>
+          <p class="copy" style="margin-inline:auto">
+            The body has been recovered. Firewood and ghee are ready. You have
+            one matchbox—and one final decision.
+          </p>
+          <div class="actions choice-buttons">
+            <button class="btn" data-ending="good">Place it on the pyre</button>
+            <button class="btn secondary" data-ending="bad">Leave it behind</button>
+          </div>
+
+          <div class="ending-result" id="endingResult" hidden>
+            <span class="stamp" id="endingStamp"></span>
+            <p class="copy" id="endingText" style="margin:25px auto 0" aria-live="polite"></p>
+            <button class="text-button" id="resetChoice" type="button">Reset the file</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="equipment" data-view="equipment">
+      <div class="wrap">
+        <div class="reveal">
+          <p class="eyebrow">05 / Field equipment</p>
+          <h2>Everything you<br />have left.</h2>
+        </div>
+
+        <div class="equipment-grid">
+          <article class="equipment-card glass reveal">
+            <span>ITEM / 01</span><h3>Torch</h3>
+            <p>Limited battery. Light helps you search, but it cannot last forever.</p>
+          </article>
+          <article class="equipment-card glass reveal">
+            <span>ITEM / 02</span><h3>Notebook</h3>
+            <p>Collected clues and important dates remain together in your case notes.</p>
+          </article>
+          <article class="equipment-card glass reveal">
+            <span>ITEM / 03</span><h3>Matchbox</h3>
+            <p>The final rite depends on fire—and on what you choose to place within it.</p>
+          </article>
+          <article class="equipment-card glass reveal">
+            <span>ITEM / 04</span><h3>Walkie-talkie</h3>
+            <p>Your only connection to the station. Not every transmission comes from there.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="gallery" data-view="gallery">
+      <div class="wrap">
+        <div class="reveal">
+          <p class="eyebrow">06 / Field images</p>
+          <h2>Inside Rao Kothi.</h2>
+          <p class="copy">
+            Actual captures from the Windows build. Select an image to inspect it.
+          </p>
+        </div>
+
+        <div class="gallery" id="gameGallery">
+          <figure class="shot shot-wide reveal">
+            <button
+              class="shot-art tilt"
+              type="button"
+              data-gallery-index="0"
+              aria-label="Enlarge Rao Kothi exterior screenshot"
+            >
+              <img
+                src="assets/screenshots/rao-kothi-exterior.jpg"
+                alt="Inspector Arjun approaches the weathered exterior of Rao Kothi at night, holding a lit torch."
+                width="1440"
+                height="811"
+                loading="lazy"
+                decoding="async"
+              />
+              <span>VIEW FIELD IMAGE ↗</span>
+            </button>
+            <figcaption>
+              <span>Rao Kothi exterior</span>
+              <span>Arrival / 23:47</span>
+            </figcaption>
+          </figure>
+
+          <figure class="shot reveal">
+            <button
+              class="shot-art tilt"
+              type="button"
+              data-gallery-index="1"
+              aria-label="Enlarge torch investigation screenshot"
+            >
+              <img
+                src="assets/screenshots/torch-wall.jpg"
+                alt="A narrow beam from Inspector Arjun's torch illuminates a stained wall while the objective asks him to find the well winch handle."
+                width="1440"
+                height="816"
+                loading="lazy"
+                decoding="async"
+              />
+              <span>VIEW FIELD IMAGE ↗</span>
+            </button>
+            <figcaption>
+              <span>Limited light. Limited time.</span>
+              <span>Torch investigation</span>
+            </figcaption>
+          </figure>
+
+          <figure class="shot reveal">
+            <button
+              class="shot-art tilt"
+              type="button"
+              data-gallery-index="2"
+              aria-label="Enlarge interior corridor screenshot"
+            >
+              <img
+                src="assets/screenshots/inner-corridor.jpg"
+                alt="A dark corridor inside Rao Kothi opens into several stone arches, with faint light coming from the rooms beyond."
+                width="1440"
+                height="811"
+                loading="lazy"
+                decoding="async"
+              />
+              <span>VIEW FIELD IMAGE ↗</span>
+            </button>
+            <figcaption>
+              <span>Beyond the arches</span>
+              <span>Ground-floor investigation</span>
+            </figcaption>
+          </figure>
+
+          <figure class="shot shot-wide reveal">
+            <button
+              class="shot-art tilt"
+              type="button"
+              data-gallery-index="3"
+              aria-label="Enlarge ancestral well screenshot"
+            >
+              <img
+                src="assets/screenshots/courtyard-well.jpg"
+                alt="The ancestral well stands in Rao Kothi's courtyard beneath rows of arches, with a pale figure visible nearby."
+                width="1440"
+                height="811"
+                loading="lazy"
+                decoding="async"
+              />
+              <span>VIEW FIELD IMAGE ↗</span>
+            </button>
+            <figcaption>
+              <span>The ancestral well</span>
+              <span>Keep her in sight</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="final" id="play" data-view="final">
+      <div class="wrap reveal">
+        <p class="eyebrow">Case status / Awaiting investigator</p>
+        <h2>The file is waiting.</h2>
+        <p class="lede">
+          Recover Anjali. Break the curse. And if the flames go out—do not answer
+          the walkie-talkie.
+        </p>
+        <div class="actions">
+          <a
+            class="btn"
+            data-download-build
+            href="https://github.com/r4kkraze21-jpg/The-Cursed-File/releases/download/1.0.0/THE_CURSED_FILE.exe"
+            aria-label="Download The Cursed File for Windows, version 1.0.0, 134.6 megabytes"
+          >
+            Download for Windows <span>↓</span>
+          </a>
+
+          <a
+            class="btn secondary"
+            data-repository
+            href="https://github.com/r4kkraze21-jpg/The-Cursed-File"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Source on GitHub <span>↗</span>
+          </a>
+        </div>
+
+        <p class="build-meta">
+          RELEASE 1.0.0 · 134.6 MB DOWNLOAD · WINDOWS 10/11
+        </p>
+        <p class="download-note">
+          Single-player · English · Keyboard and mouse · Headphones recommended
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>The Cursed File · A home-built Unity horror experience</span>
+    <span>Indian horror · English · 15–20 minutes</span>
+  </footer>
+
+  <script>
+    (() => {
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const root = document.documentElement;
+
+      // Loader
+      let loaderClosed = false;
+      function closeLoader() {
+        if (loaderClosed) return;
+        loaderClosed = true;
+        const loader = document.getElementById("loader");
+        loader.classList.add("done");
+        setTimeout(() => loader.remove(), 800);
+      }
+      window.addEventListener("load", () => setTimeout(closeLoader, 350), { once: true });
+      setTimeout(closeLoader, 2500);
+
+      // Scroll reveals
+      const reveals = document.querySelectorAll(".reveal");
+      if ("IntersectionObserver" in window && !reducedMotion) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("visible");
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12, rootMargin: "0px 0px -5%" });
+        reveals.forEach((element) => observer.observe(element));
+      } else {
+        reveals.forEach((element) => element.classList.add("visible"));
+      }
+
+      // Flashlight position and shared pointer parallax
+      window.cursedPointer = { x: 0, y: 0 };
+      window.addEventListener("pointermove", (event) => {
+        root.style.setProperty("--mx", event.clientX + "px");
+        root.style.setProperty("--my", event.clientY + "px");
+        window.cursedPointer.x = event.clientX / innerWidth - 0.5;
+        window.cursedPointer.y = event.clientY / innerHeight - 0.5;
+      }, { passive: true });
+
+      // Optional Web Audio atmosphere
+      let audioContext, master, noiseBuffer;
+      let soundOn = false;
+      const soundToggle = document.getElementById("soundToggle");
+      const soundLabel = document.getElementById("soundLabel");
+
+      function setupAudio() {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) {
+          soundToggle.disabled = true;
+          soundLabel.textContent = "Audio unavailable";
+          return false;
+        }
+
+        audioContext = new AudioContext();
+        master = audioContext.createGain();
+        master.gain.value = 0;
+        master.connect(audioContext.destination);
+
+        const drone = audioContext.createOscillator();
+        const droneGain = audioContext.createGain();
+        drone.type = "sine";
+        drone.frequency.value = 46;
+        droneGain.gain.value = 0.045;
+        drone.connect(droneGain).connect(master);
+        drone.start();
+
+        noiseBuffer = audioContext.createBuffer(
+          1,
+          audioContext.sampleRate * 2,
+          audioContext.sampleRate
+        );
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+
+        const air = audioContext.createBufferSource();
+        const filter = audioContext.createBiquadFilter();
+        const airGain = audioContext.createGain();
+        air.buffer = noiseBuffer;
+        air.loop = true;
+        filter.type = "lowpass";
+        filter.frequency.value = 330;
+        airGain.gain.value = 0.025;
+        air.connect(filter).connect(airGain).connect(master);
+        air.start();
+        return true;
+      }
+
+      soundToggle.addEventListener("click", async () => {
+        if (!audioContext && !setupAudio()) return;
+        await audioContext.resume();
+        soundOn = !soundOn;
+        master.gain.cancelScheduledValues(audioContext.currentTime);
+        master.gain.linearRampToValueAtTime(soundOn ? 0.7 : 0, audioContext.currentTime + 0.5);
+        soundToggle.setAttribute("aria-pressed", String(soundOn));
+        soundLabel.textContent = soundOn ? "Sound on" : "Sound off";
+      });
+
+      function bellTone(frequency = 720) {
+        if (!soundOn || !audioContext) return;
+        const now = audioContext.currentTime;
+        [1, 2.01].forEach((multiple, index) => {
+          const oscillator = audioContext.createOscillator();
+          const gain = audioContext.createGain();
+          oscillator.type = "sine";
+          oscillator.frequency.value = frequency * multiple;
+          gain.gain.setValueAtTime(index ? 0.018 : 0.045, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.2);
+          oscillator.connect(gain).connect(master);
+          oscillator.start(now);
+          oscillator.stop(now + 1.25);
+        });
+      }
+
+      function radioStatic() {
+        if (!soundOn || !audioContext) return;
+        const source = audioContext.createBufferSource();
+        const filter = audioContext.createBiquadFilter();
+        const gain = audioContext.createGain();
+        source.buffer = noiseBuffer;
+        filter.type = "highpass";
+        filter.frequency.value = 1400;
+        gain.gain.setValueAtTime(0.12, audioContext.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + 0.5);
+        source.connect(filter).connect(gain).connect(master);
+        source.start();
+        source.stop(audioContext.currentTime + 0.55);
+      }
+
+      // Evidence explorer
+      const evidence = {
+        key: {
+          number: "01",
+          tag: "OBJECT 01 / WELL COVER KEY",
+          title: "The prayer room",
+          text: "The key to the well cover is hidden inside the prayer room. Search carefully; the house does not always remain still while you do.",
+          note: "Required to reopen the well"
+        },
+        notebook: {
+          number: "02",
+          tag: "OBJECT 02 / SCHOOL NOTEBOOK",
+          title: "A date in the margin",
+          text: "Anjali’s school notebook contains her birth date. Enter it into the padlock to release the well cover.",
+          note: "The padlock code is part of her story"
+        },
+        winch: {
+          number: "03",
+          tag: "OBJECT 03 / WINCH HANDLE",
+          title: "The kitchen storeroom",
+          text: "The winch is useless without its missing handle. Find it among the abandoned supplies in the kitchen storeroom.",
+          note: "Required to raise the well bucket"
+        },
+        well: {
+          number: "04",
+          tag: "LOCATION 04 / ANCESTRAL WELL",
+          title: "What the family ignored",
+          text: "Open the cover, repair the winch, and recover Anjali. Gather firewood and ghee before lighting the pyre with your matchbox.",
+          note: "The final rite cannot be left unfinished"
+        },
+        ghungroo: {
+          number: "05",
+          tag: "OPTIONAL OBJECT / GHUNGROO",
+          title: "Beneath Anjali’s bed",
+          text: "A lost ghungroo is not required to reach the pyre. Whether you return it to Anjali determines what happens when the match is struck.",
+          note: "Optional evidence · Ending consequence"
+        }
+      };
+
+      const panel = document.getElementById("evidencePanel");
+      const evidenceButtons = document.querySelectorAll("[data-evidence]");
+
+      evidenceButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          const item = evidence[button.dataset.evidence];
+          evidenceButtons.forEach((other) => other.setAttribute("aria-pressed", "false"));
+          button.setAttribute("aria-pressed", "true");
+
+          panel.dataset.number = item.number;
+          document.getElementById("evidenceTag").textContent = item.tag;
+          document.getElementById("evidenceTitle").textContent = item.title;
+          document.getElementById("evidenceText").textContent = item.text;
+          document.getElementById("evidenceNote").textContent = item.note;
+
+          panel.classList.remove("changed");
+          void panel.offsetWidth;
+          panel.classList.add("changed");
+
+          if (button.dataset.evidence === "ghungroo") bellTone();
+        });
+      });
+
+      // Ghost observation: relocation occurs only while the room is not observed.
+      const ghostRoom = document.getElementById("ghostRoom");
+      const apparition = document.getElementById("apparition");
+      const ghostStatus = document.getElementById("ghostStatus");
+      let observing = false;
+
+      function setObserving(value) {
+        observing = value;
+        ghostStatus.textContent = value
+          ? "Visual contact maintained"
+          : "You looked away";
+      }
+
+      function relocateGhost() {
+        if (observing || reducedMotion) return;
+        apparition.style.left = 15 + Math.random() * 67 + "%";
+        apparition.style.top = 12 + Math.random() * 30 + "%";
+        ghostStatus.textContent = "Position changed while unobserved";
+      }
+
+      ghostRoom.addEventListener("pointerenter", () => setObserving(true));
+      ghostRoom.addEventListener("pointerleave", () => {
+        setObserving(false);
+        setTimeout(relocateGhost, 550);
+      });
+      ghostRoom.addEventListener("focus", () => setObserving(true));
+      ghostRoom.addEventListener("blur", () => setObserving(false));
+      setInterval(relocateGhost, 1800);
+
+      // Ending interaction
+      const result = document.getElementById("endingResult");
+      const endingStamp = document.getElementById("endingStamp");
+      const endingText = document.getElementById("endingText");
+
+      document.querySelectorAll("[data-ending]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const ending = button.dataset.ending;
+          const good = ending === "good";
+
+          document.body.classList.toggle("dawn", good);
+          document.body.classList.toggle("reopened", !good);
+          result.hidden = false;
+          endingStamp.textContent = good ? "CASE SOLVED" : "FILE REOPENED";
+          endingText.textContent = good
+            ? "The fire catches. The curse breaks. For the first time since your arrival, the night begins to give way to dawn."
+            : "The flames die. Back at your own station, the walkie-talkie crackles—and through the static, you hear ghungroo.";
+
+          document.dispatchEvent(new CustomEvent("endingchange", { detail: ending }));
+          good ? bellTone(620) : radioStatic();
+        });
+      });
+
+      document.getElementById("resetChoice").addEventListener("click", () => {
+        document.body.classList.remove("dawn", "reopened");
+        result.hidden = true;
+        document.dispatchEvent(new CustomEvent("endingchange", { detail: "normal" }));
+      });
+
+      // Subtle gallery tilt
+      if (!reducedMotion && matchMedia("(pointer:fine)").matches) {
+        document.querySelectorAll(".tilt").forEach((card) => {
+          card.addEventListener("pointermove", (event) => {
+            const bounds = card.getBoundingClientRect();
+            const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+            const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+            card.style.transform = `perspective(800px) rotateX(${-y * 5}deg) rotateY(${x * 5}deg)`;
+          });
+          card.addEventListener("pointerleave", () => card.style.transform = "");
+        });
+      }
+
+      // Basic smoke tests, visible in the browser console.
+      const ids = [...document.querySelectorAll("[id]")].map((el) => el.id);
+      console.assert(new Set(ids).size === ids.length, "Duplicate HTML IDs detected.");
+      console.assert(evidenceButtons.length === 5, "Expected five evidence entries.");
+      console.assert(document.querySelectorAll("[data-view]").length >= 8, "Missing 3D scroll viewpoints.");
+    })();
+  </script>
+
+  <script>
+    (() => {
+      const reducedMotion = matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+
+      // Subtle scroll parallax on the real game capture.
+      const heroImage = document.getElementById("heroScreenshot");
+
+      if (heroImage && !reducedMotion) {
+        let framePending = false;
+
+        function updateHeroParallax() {
+          const distance = Math.min(window.scrollY, window.innerHeight);
+          heroImage.style.transform =
+            `scale(1.08) translate3d(0, ${distance * 0.06}px, 0)`;
+          framePending = false;
+        }
+
+        window.addEventListener("scroll", () => {
+          if (!framePending) {
+            framePending = true;
+            requestAnimationFrame(updateHeroParallax);
+          }
+        }, { passive: true });
+      }
+
+      // Screenshot lightbox.
+      const dialog = document.getElementById("screenshotDialog");
+      const dialogImage = document.getElementById("lightboxImage");
+      const dialogCaption = document.getElementById("lightboxCaption");
+      const galleryButtons = [
+        ...document.querySelectorAll("[data-gallery-index]")
+      ];
+
+      let activeIndex = 0;
+      let returnFocus = null;
+
+      function screenshotData(button) {
+        const image = button.querySelector("img");
+        const caption = button
+          .closest("figure")
+          .querySelector("figcaption span")
+          .textContent.trim();
+
+        return {
+          source: image.src,
+          alt: image.alt,
+          caption
+        };
+      }
+
+      function renderScreenshot() {
+        const screenshot = screenshotData(galleryButtons[activeIndex]);
+        dialogImage.src = screenshot.source;
+        dialogImage.alt = screenshot.alt;
+        dialogCaption.textContent =
+          `${String(activeIndex + 1).padStart(2, "0")} / ` +
+          `${String(galleryButtons.length).padStart(2, "0")} — ` +
+          screenshot.caption;
+      }
+
+      function moveScreenshot(direction) {
+        activeIndex =
+          (activeIndex + direction + galleryButtons.length) %
+          galleryButtons.length;
+        renderScreenshot();
+      }
+
+      galleryButtons.forEach((button, index) => {
+        button.addEventListener("click", () => {
+          const screenshot = screenshotData(button);
+
+          // Fallback for browsers without native dialog support.
+          if (typeof dialog.showModal !== "function") {
+            window.open(screenshot.source, "_blank", "noopener");
+            return;
+          }
+
+          activeIndex = index;
+          returnFocus = button;
+          renderScreenshot();
+          dialog.showModal();
+          document.body.style.overflow = "hidden";
+        });
+      });
+
+      document.getElementById("lightboxClose").addEventListener("click", () => {
+        dialog.close();
+      });
+
+      document.getElementById("lightboxPrevious").addEventListener("click", () => {
+        moveScreenshot(-1);
+      });
+
+      document.getElementById("lightboxNext").addEventListener("click", () => {
+        moveScreenshot(1);
+      });
+
+      dialog.addEventListener("close", () => {
+        document.body.style.overflow = "";
+        returnFocus?.focus();
+      });
+
+      dialog.addEventListener("click", (event) => {
+        const bounds = dialog.getBoundingClientRect();
+        const outside =
+          event.clientX < bounds.left ||
+          event.clientX > bounds.right ||
+          event.clientY < bounds.top ||
+          event.clientY > bounds.bottom;
+
+        if (outside) dialog.close();
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (!dialog.open) return;
+
+        if (event.key === "ArrowLeft") moveScreenshot(-1);
+        if (event.key === "ArrowRight") moveScreenshot(1);
+      });
+
+      // Browser-console integration tests.
+      const downloadLink = document.querySelector("[data-download-build]");
+      const repositoryLink = document.querySelector("[data-repository]");
+
+      console.assert(
+        downloadLink?.href.endsWith("/THE_CURSED_FILE.exe"),
+        "FAIL: Windows download URL is incorrect."
+      );
+
+      console.assert(
+        repositoryLink?.href ===
+          "https://github.com/r4kkraze21-jpg/The-Cursed-File",
+        "FAIL: Repository URL is incorrect."
+      );
+
+      console.assert(
+        galleryButtons.length === 4,
+        "FAIL: Expected four public gallery screenshots."
+      );
+
+      galleryButtons.forEach((button) => {
+        const image = button.querySelector("img");
+
+        function verifyImage() {
+          console.assert(
+            image.naturalWidth > 0,
+            `FAIL: Screenshot could not load: ${image.src}`
+          );
+        }
+
+        if (image.complete) {
+          verifyImage();
+        } else {
+          image.addEventListener("load", verifyImage, { once: true });
+        }
+
+        image.addEventListener("error", () => {
+          console.error(`Missing screenshot: ${image.src}`);
+        }, { once: true });
+      });
+    })();
+  </script>
+
+  <script type="module">
+    // Procedural Three.js scene: no external models or image assets required.
+    async function initScene() {
+      const THREE = await import(
+        "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+      );
+
+      const canvas = document.getElementById("scene");
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: true,
+        alpha: false,
+        powerPreference: "high-performance"
+      });
+
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+      renderer.setSize(innerWidth, innerHeight);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x070908);
+      scene.fog = new THREE.FogExp2(0x070908, 0.052);
+
+      const camera = new THREE.PerspectiveCamera(43, innerWidth / innerHeight, 0.1, 80);
+      camera.position.set(0, 1.8, 8.5);
+      scene.add(camera);
+
+      const ambient = new THREE.HemisphereLight(0x839183, 0x080706, 0.48);
+      scene.add(ambient);
+
+      const moon = new THREE.DirectionalLight(0xb3c4b4, 1.25);
+      moon.position.set(-4, 8, 4);
+      scene.add(moon);
+
+      const lantern = new THREE.PointLight(0xa45a35, 9, 12, 2);
+      lantern.position.set(2, 1.5, 2.5);
+      scene.add(lantern);
+
+      const torch = new THREE.PointLight(0xd8cba7, 2.5, 7, 2);
+      torch.position.set(0, 0, 1);
+      camera.add(torch);
+
+      const standard = (color, extra = {}) => new THREE.MeshStandardMaterial({
+        color,
+        roughness: 1,
+        ...extra
+      });
+
+      function box(width, height, depth, x, y, z, material, parent = scene) {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), material);
+        mesh.position.set(x, y, z);
+        parent.add(mesh);
+        return mesh;
+      }
+
+      const ground = new THREE.Mesh(
+        new THREE.PlaneGeometry(45, 45),
+        standard(0x0b0e0b)
+      );
+      ground.rotation.x = -Math.PI / 2;
+      scene.add(ground);
+
+      // Rao Kothi facade
+      const wall = standard(0x171a15);
+      const trim = standard(0x25271f);
+      const black = standard(0x020302);
+      box(13, 5.8, 0.45, 0, 2.9, -4.3, wall);
+      box(13.8, 0.25, 0.8, 0, 5.65, -4.2, trim);
+      box(13.4, 0.18, 1.1, 0, 3.25, -3.95, trim);
+      box(1.8, 2.9, 0.16, -2.7, 1.45, -4.02, black);
+      box(2.2, 0.2, 0.35, -2.7, 3.0, -3.95, trim);
+
+      [-5.1, 0, 5.1].forEach((x) => box(0.23, 5.5, 0.55, x, 2.75, -3.95, trim));
+
+      [-4.1, 1.4, 3.6].forEach((x, index) => {
+        box(1.25, 1.4, 0.12, x, index ? 4.25 : 1.9, -4.02, black);
+        box(1.45, 0.12, 0.24, x, index ? 4.98 : 2.64, -3.92, trim);
+      });
+
+      // Well, winch, and opening
+      const stone = standard(0x34362d, { side: THREE.DoubleSide });
+      const wellWall = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.2, 1.34, 0.9, 40, 1, true),
+        stone
+      );
+      wellWall.position.y = 0.45;
+      scene.add(wellWall);
+
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(1.22, 0.15, 10, 48), stone);
+      rim.rotation.x = Math.PI / 2;
+      rim.position.y = 0.91;
+      scene.add(rim);
+
+      const opening = new THREE.Mesh(new THREE.CircleGeometry(1.08, 40), black);
+      opening.rotation.x = -Math.PI / 2;
+      opening.position.y = 0.925;
+      scene.add(opening);
+
+      const wood = standard(0x211b13);
+      box(0.16, 3.1, 0.16, -1.55, 1.55, 0, wood);
+      box(0.16, 3.1, 0.16, 1.55, 1.55, 0, wood);
+      box(3.4, 0.16, 0.16, 0, 3.05, 0, wood);
+      box(0.025, 1.9, 0.025, 0, 2.05, 0, standard(0x71664d));
+
+      // Swing
+      box(0.13, 3.7, 0.13, 3.1, 1.85, -1.6, wood);
+      box(0.13, 3.7, 0.13, 5.0, 1.85, -1.6, wood);
+      box(2.15, 0.13, 0.13, 4.05, 3.65, -1.6, wood);
+
+      const swing = new THREE.Group();
+      swing.position.set(4.05, 3.58, -1.6);
+      box(0.018, 2.4, 0.018, -0.55, -1.2, 0, wood, swing);
+      box(0.018, 2.4, 0.018, 0.55, -1.2, 0, wood, swing);
+      box(1.3, 0.1, 0.45, 0, -2.4, 0, wood, swing);
+      scene.add(swing);
+
+      // Floating case pages
+      const papers = [];
+      const paperMaterial = new THREE.MeshBasicMaterial({
+        color: 0xa89f88,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.2
+      });
+
+      for (let i = 0; i < 13; i++) {
+        const paper = new THREE.Mesh(new THREE.PlaneGeometry(0.25, 0.34), paperMaterial);
+        paper.position.set(
+          (Math.random() - 0.5) * 10,
+          0.6 + Math.random() * 4,
+          -3 + Math.random() * 7
+        );
+        paper.rotation.set(Math.random(), Math.random(), Math.random());
+        paper.userData.baseY = paper.position.y;
+        paper.userData.speed = 0.3 + Math.random() * 0.5;
+        scene.add(paper);
+        papers.push(paper);
+      }
+
+      // Dust
+      const dustPositions = new Float32Array(240 * 3);
+      for (let i = 0; i < dustPositions.length; i += 3) {
+        dustPositions[i] = (Math.random() - 0.5) * 18;
+        dustPositions[i + 1] = Math.random() * 7;
+        dustPositions[i + 2] = (Math.random() - 0.5) * 14;
+      }
+      const dustGeometry = new THREE.BufferGeometry();
+      dustGeometry.setAttribute("position", new THREE.BufferAttribute(dustPositions, 3));
+      const dust = new THREE.Points(
+        dustGeometry,
+        new THREE.PointsMaterial({
+          color: 0xc8bea4,
+          size: 0.025,
+          transparent: true,
+          opacity: 0.38
+        })
+      );
+      scene.add(dust);
+
+      const views = {
+        arrival:   { p: [0, 1.8, 8.5],    t: [0, 1.1, -0.8] },
+        briefing:  { p: [-3.8, 2.2, 6.4], t: [-0.4, 1.5, -2] },
+        evidence:  { p: [3.4, 1.5, 5.2],  t: [0, 0.9, 0] },
+        upstairs:  { p: [-1.2, 3.3, 3.7], t: [-2.3, 2.8, -4] },
+        pyre:      { p: [0, 1.15, 4.3],   t: [0, 0.8, 0] },
+        equipment: { p: [4.8, 2.1, 6.5],  t: [1.2, 1.4, -2] },
+        gallery:   { p: [-4.5, 2.4, 7.3], t: [0, 2.2, -3.5] },
+        final:     { p: [0, 2.2, 9.2],    t: [0, 1.1, -1] }
+      };
+
+      let keyframes = [];
+      let maxScroll = 1;
+
+      function rebuildKeyframes() {
+        maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+        keyframes = [...document.querySelectorAll("[data-view]")].map((section) => {
+          const view = views[section.dataset.view];
+          const top = section.getBoundingClientRect().top + scrollY;
+          return {
+            at: THREE.MathUtils.clamp(top / maxScroll, 0, 1),
+            position: new THREE.Vector3(...view.p),
+            target: new THREE.Vector3(...view.t)
+          };
+        }).sort((a, b) => a.at - b.at);
+      }
+
+      rebuildKeyframes();
+      addEventListener("resize", () => {
+        camera.aspect = innerWidth / innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(innerWidth, innerHeight);
+        renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+        rebuildKeyframes();
+      });
+      addEventListener("load", rebuildKeyframes, { once: true });
+
+      const desiredPosition = new THREE.Vector3();
+      const desiredTarget = new THREE.Vector3();
+      const currentTarget = new THREE.Vector3(0, 1.1, -0.8);
+      const normalColor = new THREE.Color(0x070908);
+      const dawnColor = new THREE.Color(0x473c29);
+      const reopenedColor = new THREE.Color(0x120505);
+      let ending = "normal";
+
+      document.addEventListener("endingchange", (event) => {
+        ending = event.detail;
+      });
+
+      function sampleCamera() {
+        const progress = THREE.MathUtils.clamp(scrollY / maxScroll, 0, 1);
+        let index = 0;
+
+        while (index < keyframes.length - 2 && progress > keyframes[index + 1].at) {
+          index++;
+        }
+
+        const a = keyframes[index];
+        const b = keyframes[index + 1] || a;
+        let amount = (progress - a.at) / Math.max(0.0001, b.at - a.at);
+        amount = THREE.MathUtils.clamp(amount, 0, 1);
+        amount = amount * amount * (3 - 2 * amount);
+
+        desiredPosition.lerpVectors(a.position, b.position, amount);
+        desiredTarget.lerpVectors(a.target, b.target, amount);
+
+        if (!reduced && window.cursedPointer) {
+          desiredPosition.x += window.cursedPointer.x * 0.3;
+          desiredPosition.y -= window.cursedPointer.y * 0.15;
+        }
+      }
+
+      function animate(milliseconds) {
+        requestAnimationFrame(animate);
+        if (document.hidden) return;
+
+        const time = milliseconds * 0.001;
+        sampleCamera();
+
+        const smoothing = reduced ? 1 : 0.055;
+        camera.position.lerp(desiredPosition, smoothing);
+        currentTarget.lerp(desiredTarget, smoothing);
+        camera.lookAt(currentTarget);
+
+        if (!reduced) {
+          swing.rotation.z = Math.sin(time * 0.55) * (ending === "bad" ? 0.11 : 0.035);
+          papers.forEach((paper, index) => {
+            paper.position.y = paper.userData.baseY +
+              Math.sin(time * paper.userData.speed + index) * 0.18;
+            paper.rotation.y += 0.0015;
+          });
+          dust.rotation.y = time * 0.004;
+        }
+
+        const targetColor = ending === "good"
+          ? dawnColor
+          : ending === "bad"
+            ? reopenedColor
+            : normalColor;
+
+        scene.background.lerp(targetColor, 0.025);
+        scene.fog.color.copy(scene.background);
+        ambient.intensity += ((ending === "good" ? 1.15 : 0.48) - ambient.intensity) * 0.025;
+        lantern.intensity += ((ending === "bad" ? 4 : 9) - lantern.intensity) * 0.025;
+
+        renderer.render(scene, camera);
+      }
+
+      requestAnimationFrame(animate);
+      console.info("The Cursed File: procedural 3D scene ready.");
+    }
+
+    initScene().catch((error) => {
+      document.body.classList.add("no-webgl");
+      console.warn("3D background unavailable; the website content remains usable.", error);
+    });
+  </script>
+
+  <dialog
+    class="lightbox"
+    id="screenshotDialog"
+    aria-labelledby="lightboxCaption"
+  >
+    <div class="lightbox-bar">
+      <span>CASE 09 / FIELD EVIDENCE</span>
+      <button id="lightboxClose" type="button" aria-label="Close screenshot">
+        Close ×
+      </button>
+    </div>
+
+    <img id="lightboxImage" src="" alt="" />
+
+    <div class="lightbox-bottom">
+      <button id="lightboxPrevious" type="button">← Previous</button>
+      <p id="lightboxCaption"></p>
+      <button id="lightboxNext" type="button">Next →</button>
+    </div>
+  </dialog>
+</body>
+</html>
